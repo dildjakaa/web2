@@ -1,0 +1,741 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NitronX Messenger</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #0f0f0f;
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #ffffff;
+        }
+
+        .messenger-container {
+            width: 100%;
+            max-width: 400px;
+            height: 90vh;
+            background: #1a1a1a;
+            border-radius: 16px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            border: 1px solid #333;
+        }
+
+        .header {
+            background: #2d2d2d;
+            color: white;
+            padding: 16px 20px;
+            text-align: center;
+            border-bottom: 1px solid #333;
+        }
+
+        .header h1 {
+            font-size: 20px;
+            font-weight: 600;
+        }
+
+        .auth-screen {
+            padding: 30px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            flex: 1;
+            justify-content: center;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .form-group label {
+            font-weight: 500;
+            color: #e0e0e0;
+            font-size: 14px;
+        }
+
+        .form-group input {
+            padding: 12px 16px;
+            border: 1px solid #444;
+            border-radius: 8px;
+            font-size: 16px;
+            background: #2d2d2d;
+            color: #ffffff;
+            transition: border-color 0.3s;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: #4a9eff;
+            background: #333;
+        }
+
+        .form-group input::placeholder {
+            color: #888;
+        }
+
+        .btn {
+            padding: 14px 24px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-align: center;
+        }
+
+        .btn-primary {
+            background: #4a9eff;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #3a8eef;
+            transform: translateY(-1px);
+        }
+
+        .btn-secondary {
+            background: #333;
+            color: #4a9eff;
+            border: 1px solid #4a9eff;
+        }
+
+        .btn-secondary:hover {
+            background: #4a9eff;
+            color: white;
+        }
+
+        .chat-screen {
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+        }
+
+        .chat-header-bar {
+            background: #2d2d2d;
+            color: white;
+            padding: 16px 20px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            border-bottom: 1px solid #333;
+        }
+
+        .back-btn {
+            background: none;
+            border: none;
+            color: #4a9eff;
+            font-size: 18px;
+            cursor: pointer;
+            padding: 8px;
+            border-radius: 6px;
+            transition: background 0.3s;
+        }
+
+        .back-btn:hover {
+            background: #333;
+        }
+
+        .chat-messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            background: #1a1a1a;
+        }
+
+        .message {
+            max-width: 80%;
+            padding: 12px 16px;
+            border-radius: 16px;
+            position: relative;
+            word-wrap: break-word;
+        }
+
+        .message.sent {
+            background: #4a9eff;
+            color: white;
+            align-self: flex-end;
+            border-bottom-right-radius: 6px;
+        }
+
+        .message.received {
+            background: #333;
+            color: #ffffff;
+            align-self: flex-start;
+            border-bottom-left-radius: 6px;
+        }
+
+        .message-time {
+            font-size: 11px;
+            opacity: 0.7;
+            margin-top: 4px;
+        }
+
+        .message-input-container {
+            padding: 16px 20px;
+            background: #2d2d2d;
+            border-top: 1px solid #333;
+        }
+
+        .message-input-wrapper {
+            display: flex;
+            gap: 12px;
+            align-items: flex-end;
+        }
+
+        .message-input {
+            flex: 1;
+            padding: 12px 16px;
+            border: 1px solid #444;
+            border-radius: 20px;
+            font-size: 16px;
+            resize: none;
+            max-height: 100px;
+            min-height: 44px;
+            background: #1a1a1a;
+            color: #ffffff;
+        }
+
+        .message-input:focus {
+            outline: none;
+            border-color: #4a9eff;
+            background: #222;
+        }
+
+        .message-input::placeholder {
+            color: #888;
+        }
+
+        .send-btn {
+            background: #4a9eff;
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 44px;
+            height: 44px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s;
+            font-size: 18px;
+        }
+
+        .send-btn:hover {
+            background: #3a8eef;
+            transform: scale(1.05);
+        }
+
+        .send-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .error-message {
+            background: #442222;
+            color: #ff6b6b;
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 16px;
+            font-size: 14px;
+            border: 1px solid #ff4444;
+        }
+
+        .success-message {
+            background: #224422;
+            color: #6bff6b;
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 16px;
+            font-size: 14px;
+            border: 1px solid #44ff44;
+        }
+
+        .loading {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 40px;
+            color: #888;
+        }
+
+        .spinner {
+            width: 20px;
+            height: 20px;
+            border: 2px solid #333;
+            border-top: 2px solid #4a9eff;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-right: 12px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 14px;
+        }
+
+        .user-avatar {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: #4a9eff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            color: white;
+        }
+
+        .welcome-message {
+            text-align: center;
+            color: #888;
+            padding: 40px 20px;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+
+        .online-indicator {
+            width: 8px;
+            height: 8px;
+            background: #4a9eff;
+            border-radius: 50%;
+            margin-left: 8px;
+        }
+
+        /* Scrollbar styling */
+        .chat-messages::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .chat-messages::-webkit-scrollbar-track {
+            background: #1a1a1a;
+        }
+
+        .chat-messages::-webkit-scrollbar-thumb {
+            background: #444;
+            border-radius: 3px;
+        }
+
+        .chat-messages::-webkit-scrollbar-thumb:hover {
+            background: #555;
+        }
+    </style>
+</head>
+<body>
+    <div class="messenger-container">
+        <!-- Header -->
+        <div class="header">
+            <h1>NitronX Messenger</h1>
+        </div>
+
+        <!-- Auth Screen -->
+        <div id="auth-screen" class="auth-screen">
+            <div class="form-group">
+                <label for="username">Имя пользователя</label>
+                <input type="text" id="username" placeholder="Введите имя пользователя" maxlength="20">
+            </div>
+            <div class="form-group">
+                <label for="password">Пароль</label>
+                <input type="password" id="password" placeholder="Введите пароль" maxlength="10">
+            </div>
+            <button class="btn btn-primary" onclick="login()">Войти</button>
+            <button class="btn btn-secondary" onclick="register()">Зарегистрироваться</button>
+        </div>
+
+        <!-- Chat Screen -->
+        <div id="chat-screen" class="chat-screen hidden">
+            <div class="chat-header-bar">
+                <button class="back-btn" onclick="logout()">←</button>
+                <div class="user-info">
+                    <div class="user-avatar">N</div>
+                    <div>
+                        <div>Общий чат</div>
+                        <div style="display: flex; align-items: center;">
+                            <span>Онлайн</span>
+                            <div class="online-indicator"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="chat-messages" id="chat-messages">
+                <div class="welcome-message">
+                    Добро пожаловать в NitronX Messenger!<br>
+                    Здесь вы можете общаться с другими пользователями в реальном времени.
+                </div>
+            </div>
+            <div class="message-input-container">
+                <div class="message-input-wrapper">
+                    <textarea 
+                        class="message-input" 
+                        id="message-input" 
+                        placeholder="Введите сообщение..."
+                        rows="1"
+                        onkeydown="handleMessageKeydown(event)"
+                    ></textarea>
+                    <button class="send-btn" onclick="sendMessage()" id="send-btn">
+                        →
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const BASE_URL = 'https://test2-h4b9.onrender.com';
+        let ws = null;
+        let currentUser = null;
+        let authToken = null;
+
+        // API Functions
+        async function apiCall(endpoint, options = {}) {
+            try {
+                const response = await fetch(`${BASE_URL}${endpoint}`, {
+                    headers: {
+                        'Content-Type': 'application/json',
+                        ...(authToken && { 'Authorization': `Bearer ${authToken}` }),
+                        ...options.headers
+                    },
+                    ...options
+                });
+                
+                const result = await response.text();
+                return {
+                    status: response.status,
+                    ok: response.ok,
+                    data: result
+                };
+            } catch (error) {
+                return {
+                    status: 0,
+                    ok: false,
+                    data: error.message
+                };
+            }
+        }
+
+        // Auth Functions
+        async function login() {
+            const username = document.getElementById('username').value.trim();
+            const password = document.getElementById('password').value.trim();
+            
+            if (!username || !password) {
+                showError('Заполните все поля');
+                return;
+            }
+
+            const result = await apiCall('/api/auth/login', {
+                method: 'POST',
+                body: JSON.stringify({ username, password })
+            });
+
+            if (result.ok) {
+                try {
+                    const data = JSON.parse(result.data);
+                    authToken = data.token;
+                    currentUser = username;
+                    localStorage.setItem('authToken', authToken);
+                    localStorage.setItem('username', username);
+                    showChat();
+                } catch (e) {
+                    showError('Ошибка при входе');
+                }
+            } else {
+                showError('Неверное имя пользователя или пароль');
+            }
+        }
+
+        async function register() {
+            const username = document.getElementById('username').value.trim();
+            const password = document.getElementById('password').value.trim();
+            
+            if (!username || !password) {
+                showError('Заполните все поля');
+                return;
+            }
+
+            const result = await apiCall('/api/auth/register', {
+                method: 'POST',
+                body: JSON.stringify({ username, password })
+            });
+
+            if (result.ok) {
+                showSuccess('Регистрация успешна! Теперь войдите в систему.');
+                document.getElementById('password').value = '';
+            } else {
+                try {
+                    const data = JSON.parse(result.data);
+                    showError(data.error || 'Ошибка при регистрации');
+                } catch (e) {
+                    showError('Ошибка при регистрации');
+                }
+            }
+        }
+
+        function logout() {
+            authToken = null;
+            currentUser = null;
+            localStorage.removeItem('authToken');
+            localStorage.removeItem('username');
+            
+            if (ws) {
+                ws.close();
+                ws = null;
+            }
+            
+            document.getElementById('auth-screen').classList.remove('hidden');
+            document.getElementById('chat-screen').classList.add('hidden');
+            document.getElementById('username').value = '';
+            document.getElementById('password').value = '';
+        }
+
+        // Chat Functions
+        async function loadChatMessages() {
+            const messagesContainer = document.getElementById('chat-messages');
+            
+            try {
+                const result = await apiCall('/api/chat/general');
+                if (result.ok) {
+                    const messages = JSON.parse(result.data);
+                    displayMessages(messages);
+                } else {
+                    // Если нет сообщений, показываем приветствие
+                    messagesContainer.innerHTML = `
+                        <div class="welcome-message">
+                            Добро пожаловать в NitronX Messenger!<br>
+                            Здесь вы можете общаться с другими пользователями в реальном времени.
+                        </div>
+                    `;
+                }
+            } catch (e) {
+                console.error('Error loading messages:', e);
+                messagesContainer.innerHTML = `
+                    <div class="welcome-message">
+                        Добро пожаловать в NitronX Messenger!<br>
+                        Здесь вы можете общаться с другими пользователями в реальном времени.
+                    </div>
+                `;
+            }
+        }
+
+        function displayMessages(messages) {
+            const container = document.getElementById('chat-messages');
+            
+            if (!messages || messages.length === 0) {
+                container.innerHTML = `
+                    <div class="welcome-message">
+                        Добро пожаловать в NitronX Messenger!<br>
+                        Здесь вы можете общаться с другими пользователями в реальном времени.
+                    </div>
+                `;
+                return;
+            }
+            
+            // Ensure timestamp is a Date instance
+            const normalized = messages.map(m => ({
+                ...m,
+                timestamp: new Date(m.timestamp)
+            }));
+
+            container.innerHTML = normalized.map(msg => `
+                <div class="message ${msg.username === currentUser ? 'sent' : 'received'}">
+                    <div>${msg.text}</div>
+                    <div class="message-time">${formatTime(msg.timestamp)}</div>
+                </div>
+            `).join('');
+            
+            container.scrollTop = container.scrollHeight;
+        }
+
+        function sendMessage() {
+            const input = document.getElementById('message-input');
+            const text = input.value.trim();
+            
+            if (!text) return;
+            
+            const message = {
+                username: currentUser,
+                text: text,
+                chatId: 'general',
+                timestamp: new Date()
+            };
+            
+            // Добавляем сообщение в чат
+            const container = document.getElementById('chat-messages');
+            const messageElement = document.createElement('div');
+            messageElement.className = 'message sent';
+            messageElement.innerHTML = `
+                <div>${text}</div>
+                <div class="message-time">${formatTime(message.timestamp)}</div>
+            `;
+            container.appendChild(messageElement);
+            container.scrollTop = container.scrollHeight;
+            
+            // Отправляем через WebSocket
+            if (ws && ws.readyState === WebSocket.OPEN) {
+                ws.send(JSON.stringify(message));
+            }
+            
+            // Также отправляем через HTTP для надежности
+            apiCall('/api/chat/send', {
+                method: 'POST',
+                body: JSON.stringify(message)
+            });
+            
+            input.value = '';
+            input.style.height = 'auto';
+        }
+
+        function handleMessageKeydown(event) {
+            if (event.key === 'Enter' && !event.shiftKey) {
+                event.preventDefault();
+                sendMessage();
+            }
+            
+            // Автоматическое изменение высоты textarea
+            const textarea = event.target;
+            textarea.style.height = 'auto';
+            textarea.style.height = Math.min(textarea.scrollHeight, 100) + 'px';
+        }
+
+        // WebSocket Functions
+        function connectWebSocket() {
+            if (ws) {
+                ws.close();
+            }
+            
+            const wsUrl = BASE_URL.replace('https', 'wss');
+            ws = new WebSocket(wsUrl);
+            
+            ws.onopen = function() {
+                console.log('WebSocket подключен');
+            };
+            
+            ws.onmessage = function(event) {
+                try {
+                    const data = JSON.parse(event.data);
+                    if (data.type === 'message' && data.message.chatId === 'general') {
+                        const message = {
+                            username: data.message.username,
+                            text: data.message.text,
+                            timestamp: new Date(data.message.timestamp)
+                        };
+                        
+                        const container = document.getElementById('chat-messages');
+                        const messageElement = document.createElement('div');
+                        messageElement.className = `message ${message.username === currentUser ? 'sent' : 'received'}`;
+                        messageElement.innerHTML = `
+                            <div>${message.text}</div>
+                            <div class="message-time">${formatTime(message.timestamp)}</div>
+                        `;
+                        container.appendChild(messageElement);
+                        container.scrollTop = container.scrollHeight;
+                    }
+                } catch (e) {
+                    console.error('Error parsing WebSocket message:', e);
+                }
+            };
+            
+            ws.onclose = function() {
+                console.log('WebSocket отключен');
+                // Попытка переподключения через 3 секунды
+                setTimeout(() => {
+                    if (currentUser) {
+                        connectWebSocket();
+                    }
+                }, 3000);
+            };
+            
+            ws.onerror = function(error) {
+                console.error('WebSocket ошибка:', error);
+            };
+        }
+
+        // UI Functions
+        function showChat() {
+            document.getElementById('auth-screen').classList.add('hidden');
+            document.getElementById('chat-screen').classList.remove('hidden');
+            loadChatMessages();
+            connectWebSocket();
+        }
+
+        function showError(message) {
+            const errorDiv = document.createElement('div');
+            errorDiv.className = 'error-message';
+            errorDiv.textContent = message;
+            
+            const authScreen = document.getElementById('auth-screen');
+            authScreen.insertBefore(errorDiv, authScreen.firstChild);
+            
+            setTimeout(() => errorDiv.remove(), 5000);
+        }
+
+        function showSuccess(message) {
+            const successDiv = document.createElement('div');
+            successDiv.className = 'success-message';
+            successDiv.textContent = message;
+            
+            const authScreen = document.getElementById('auth-screen');
+            authScreen.insertBefore(successDiv, authScreen.firstChild);
+            
+            setTimeout(() => successDiv.remove(), 5000);
+        }
+
+        function formatTime(date) {
+            const now = new Date();
+            const diff = now - date;
+            
+            if (diff < 60000) { // меньше минуты
+                return 'Сейчас';
+            } else if (diff < 3600000) { // меньше часа
+                return `${Math.floor(diff / 60000)}м назад`;
+            } else if (diff < 86400000) { // меньше дня
+                return `${Math.floor(diff / 3600000)}ч назад`;
+            } else {
+                return date.toLocaleDateString();
+            }
+        }
+
+        // Check for saved auth on load
+        window.onload = function() {
+            const savedToken = localStorage.getItem('authToken');
+            const savedUsername = localStorage.getItem('username');
+            
+            if (savedToken && savedUsername) {
+                authToken = savedToken;
+                currentUser = savedUsername;
+                showChat();
+            }
+        };
+    </script>
+</body>
+</html>
